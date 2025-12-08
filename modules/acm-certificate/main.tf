@@ -48,7 +48,7 @@ resource "aws_acm_certificate_validation" "this" {
 }
 
 resource "aws_route53_record" "caa" {
-  for_each = to_set(["awstrust.com", "amazonaws.com", "amazontrust.com", "amazon.com"]) 
+  for_each = toset(["awstrust.com", "amazonaws.com", "amazontrust.com", "amazon.com"]) 
   allow_overwrite = true
   name            = var.domain_name
   records         = ["0 issuewild \"${each.value}\""]
