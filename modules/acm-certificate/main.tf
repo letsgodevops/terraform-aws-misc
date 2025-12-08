@@ -48,10 +48,12 @@ resource "aws_acm_certificate_validation" "this" {
 }
 
 resource "aws_route53_record" "caa" {
+  for_each = ["awstrust.com", "amazonaws.com", "amazontrust.com", "amazon.com"]
   allow_overwrite = true
   name            = var.domain_name
-  records         = ["0 issue \"amazon.com\""]
+  records         = ["0 issuewild \"${each.value}\""]
   ttl             = 60
   type            = "CAA"
   zone_id         = var.aws_route53_zone_id
 }
+
