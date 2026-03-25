@@ -25,6 +25,10 @@ locals {
   validation = { for v in aws_acm_certificate.this.domain_validation_options : v.domain_name => v }
 
   domains = var.wildcard ? [var.domain_name, "*.${var.domain_name}"] : [var.domain_name]
+  caa_records = merge(
+    { for ca in var.caa_issuers : "issue:${ca}" => "0 issue \"${ca}\"" },
+    { for ca in var.caa_issuers_wild : "issuewild:${ca}" => "0 issuewild \"${ca}\"" }
+  )
 }
 
 resource "aws_route53_record" "cert_validation" {
@@ -48,10 +52,10 @@ resource "aws_acm_certificate_validation" "this" {
 }
 
 resource "aws_route53_record" "caa" {
-  for_each = toset(["awstrust.com", "amazonaws.com", "amazontrust.com", "amazon.com"]) 
+  for_each        = local.caa_records
   allow_overwrite = true
   name            = var.domain_name
-  records         = ["0 issuewild \"${each.value}\""]
+  records         = [each.value]
   ttl             = 60
   type            = "CAA"
   zone_id         = var.aws_route53_zone_id
